@@ -1440,13 +1440,21 @@ function convertTools(
 			};
 		}
 
-		const strict = resolveJsonSchemaStrictSampling(tool, compat.supportsStrictMode !== false);
+		const strict = resolveJsonSchemaStrictSampling(
+			tool,
+			compat.supportsStrictMode !== false,
+			undefined,
+			compat.supportsStrictAdditionalProperties,
+		);
 		return {
 			type: "function",
 			function: {
 				name: tool.name,
 				description: tool.description,
-				parameters: getJsonSchemaToolParameters(tool, strict) as Record<string, unknown>,
+				parameters: getJsonSchemaToolParameters(tool, strict, compat.supportsStrictAdditionalProperties) as Record<
+					string,
+					unknown
+				>,
 				// Only include strict if provider supports it. Some reject unknown fields.
 				...(compat.supportsStrictMode !== false && { strict: strict ?? false }),
 			},
@@ -1618,6 +1626,7 @@ function detectCompat(model: Model<"openai-completions">): ResolvedOpenAIComplet
 		supportsThinkingTokenBudget: false,
 		thinkingTokenBudgetField: undefined,
 		// OpenAI compatibility alone does not imply strict JSON-schema tool support.
+		supportsStrictAdditionalProperties: false,
 		supportsStrictMode: false,
 		supportsOpenAIGrammarTools: false,
 		supportsMidConvoSystemMessages: false,
@@ -1671,6 +1680,8 @@ function getCompat(model: Model<"openai-completions">): ResolvedOpenAICompletion
 		zaiToolStream: model.compat.zaiToolStream ?? detected.zaiToolStream,
 		supportsThinkingTokenBudget: model.compat.supportsThinkingTokenBudget ?? detected.supportsThinkingTokenBudget,
 		thinkingTokenBudgetField: model.compat.thinkingTokenBudgetField ?? detected.thinkingTokenBudgetField,
+		supportsStrictAdditionalProperties:
+			model.compat.supportsStrictAdditionalProperties ?? detected.supportsStrictAdditionalProperties,
 		supportsStrictMode: model.compat.supportsStrictMode ?? detected.supportsStrictMode,
 		supportsOpenAIGrammarTools: model.compat.supportsOpenAIGrammarTools ?? detected.supportsOpenAIGrammarTools,
 		supportsMidConvoSystemMessages:

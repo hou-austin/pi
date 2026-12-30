@@ -281,6 +281,37 @@ describe("openai-completions tool_choice", () => {
 		expect(functionTool?.parameters?.required).toEqual(["required"]);
 	});
 
+	it("keeps open arguments on strict tools when the model opts in", async () => {
+		const model = getModel("deepseek", "deepseek-v4-pro")!;
+		const tool: Tool = {
+			name: "tasks",
+			description: "Task lookup",
+			parameters: Type.Object({ args: Type.Object({}, { additionalProperties: true }) }),
+			constrainedSampling: { type: "json_schema", strict: "require" },
+		};
+		let payload: unknown;
+		await streamSimple(
+			{ ...model, compat: { ...model.compat, supportsStrictAdditionalProperties: true } },
+			{ messages: [{ role: "user", content: "Call tasks", timestamp: Date.now() }], tools: [tool] },
+			{
+				apiKey: "test",
+				onPayload: (params) => {
+					payload = params;
+				},
+			},
+		).result();
+		expect(payload).toMatchObject({
+			tools: [
+				{
+					function: {
+						strict: true,
+						parameters: { additionalProperties: false, properties: { args: { additionalProperties: true } } },
+					},
+				},
+			],
+		});
+	});
+
 	it("preserves strict tools for capable built-in Chat Completions models", async () => {
 		const model = getModel("deepseek", "deepseek-v4-pro")!;
 		expect(model.compat?.supportsStrictMode).toBe(true);
@@ -1396,6 +1427,7 @@ describe("openai-completions tool_choice", () => {
 				chatTemplateArgs: {},
 				zaiToolStream: false,
 				supportsStrictMode: true,
+				supportsStrictAdditionalProperties: false,
 				supportsOpenAIGrammarTools: false,
 				sendSessionAffinityHeaders: false,
 				sessionAffinityFormat: "openai",

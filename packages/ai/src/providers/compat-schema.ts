@@ -193,6 +193,12 @@ function optionalPromptCacheKeyMode(options?: Annotations<"auto" | "enabled" | "
 	return opt(union([stringLiteral("auto"), stringLiteral("enabled"), stringLiteral("disabled")], options));
 }
 
+const supportsStrictAdditionalProperties = optionalCompatBoolean({
+	description:
+		"Allow explicit additionalProperties: true on nested objects in strict tool schemas. Requires supportsStrictMode and a tool that requests constrained sampling.",
+	default: false,
+});
+
 const OpenAICompletionsCompatProperties = {
 	supportsStore: opt(
 		bool({
@@ -332,6 +338,7 @@ const OpenAICompletionsCompatProperties = {
 			default: false,
 		}),
 	),
+	supportsStrictAdditionalProperties,
 	supportsStrictMode: optionalCompatBoolean({
 		description:
 			"Whether the provider supports the strict field in tool definitions. Generated capable models enable it explicitly.",
@@ -396,6 +403,7 @@ const OpenAIResponsesCompatProperties = {
 			'Whether the provider supports long prompt cache retention. This uses prompt_cache_options.ttl: "30m" on GPT-5.6+ and prompt_cache_retention: "24h" on earlier models.',
 		default: true,
 	}),
+	supportsStrictAdditionalProperties,
 	supportsStrictMode: optionalCompatBoolean({
 		description:
 			"Whether the provider supports strict JSON-schema function tools. Defaults are API-specific; generated OpenAI models enable it explicitly.",
@@ -634,6 +642,7 @@ const ProviderCompatPropertyOverrides = {
 		description:
 			"Whether the provider supports long prompt cache retention. Defaults are API-specific or auto-detected.",
 	}),
+	supportsStrictAdditionalProperties,
 	supportsStrictMode: optionalCompatBoolean({
 		description: "Whether the provider supports strict tool schemas. Defaults are API-specific.",
 	}),

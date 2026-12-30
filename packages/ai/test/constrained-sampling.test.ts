@@ -164,6 +164,23 @@ describe("constrained tool sampling", () => {
 		expect(convertResponsesTools([tool], { supportsStrictMode: true })[0]).toMatchObject({ strict: true });
 	});
 
+	it("preserves explicit open maps only for capable strict providers", () => {
+		const parameters = Type.Object({ args: Type.Object({}, { additionalProperties: true }), meta: Type.Object({}) });
+		const tool = makeTool({ parameters, constrainedSampling: { type: "json_schema", strict: "prefer" } });
+		const compat = { supportsStrictMode: true, supportsStrictAdditionalProperties: true };
+		expect(convertResponsesTools([tool], { supportsStrictMode: true })[0]).toMatchObject({ strict: false });
+		expect(convertResponsesTools([tool], compat)[0]).toMatchObject({
+			strict: true,
+			parameters: {
+				additionalProperties: false,
+				properties: { args: { additionalProperties: true }, meta: { additionalProperties: false } },
+			},
+		});
+		expect(parameters).not.toHaveProperty("additionalProperties");
+		const openRoot = { ...tool, parameters: Type.Object({}, { additionalProperties: true }) };
+		expect(convertResponsesTools([openRoot], compat)[0]).toMatchObject({ strict: false });
+	});
+
 	it("falls back or rejects schemas that cannot be safely converted", () => {
 		const cases: Array<{ parameters: Tool["parameters"]; error: string }> = [
 			{

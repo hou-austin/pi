@@ -146,6 +146,7 @@ export interface ConvertResponsesMessagesOptions {
 
 export interface ConvertResponsesToolsOptions {
 	strict?: boolean | null;
+	supportsStrictAdditionalProperties?: boolean;
 	supportsStrictMode?: boolean;
 	supportsOpenAIGrammarTools?: boolean;
 	toolSearchResult?: boolean;
@@ -499,7 +500,12 @@ export function convertResponsesTools(tools: readonly Tool[], options?: ConvertR
 			} satisfies OpenAITool;
 		}
 
-		const constrainedStrict = resolveJsonSchemaStrictSampling(tool, supportsStrictMode);
+		const constrainedStrict = resolveJsonSchemaStrictSampling(
+			tool,
+			supportsStrictMode,
+			undefined,
+			options?.supportsStrictAdditionalProperties,
+		);
 		const strict = constrainedStrict ?? defaultStrict;
 		const functionTool: Omit<Extract<OpenAITool, { type: "function" }>, "strict"> & {
 			strict?: Extract<OpenAITool, { type: "function" }>["strict"];
@@ -507,7 +513,11 @@ export function convertResponsesTools(tools: readonly Tool[], options?: ConvertR
 			type: "function",
 			name: tool.name,
 			description: tool.description,
-			parameters: getJsonSchemaToolParameters(tool, strict === true) as Record<string, unknown>,
+			parameters: getJsonSchemaToolParameters(
+				tool,
+				strict === true,
+				options?.supportsStrictAdditionalProperties,
+			) as Record<string, unknown>,
 			...(options?.toolSearchResult ? { defer_loading: true } : {}),
 		};
 		if (supportsStrictMode) {

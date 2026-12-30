@@ -38,6 +38,7 @@ const compat: Omit<
 	zaiToolStream: false,
 	supportsThinkingTokenBudget: false,
 	thinkingTokenBudgetField: undefined,
+	supportsStrictAdditionalProperties: false,
 	supportsStrictMode: true,
 	supportsOpenAIGrammarTools: false,
 	supportsMidConvoSystemMessages: false,
